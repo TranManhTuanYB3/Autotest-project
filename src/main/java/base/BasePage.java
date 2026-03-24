@@ -175,8 +175,16 @@ public class BasePage {
         WaitHelper.waitForPresence(locator);
     }
 
+    protected void waitOverlayGone(){
+        WaitHelper.waitForInvisibility(By.cssSelector(".cdk-overlay-backdrop"));
+    }
+
     protected void verifyText(By locator, String expected){
         Assert.assertEquals(getText(locator), expected);
+    }
+
+    protected void verifyDisplayed(By locator){
+        Assert.assertTrue(isDisplayed(locator), "Expected element is displayed: " + locator);
     }
 
     public void verifyUrlContains(String urlPart){
