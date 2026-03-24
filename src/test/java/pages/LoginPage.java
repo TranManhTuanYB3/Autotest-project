@@ -2,7 +2,6 @@ package pages;
 
 import base.BasePage;
 import org.openqa.selenium.By;
-import utils.WaitHelper;
 
 public class LoginPage extends BasePage {
 
@@ -14,7 +13,7 @@ public class LoginPage extends BasePage {
 
     public void openLoginForm() {
         click(btnLogin);
-        WaitHelper.waitForVisible(loginPopupTitle);
+        waitVisible(loginPopupTitle);
     }
 
     public void login(String user, String pass){

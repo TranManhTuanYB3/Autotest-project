@@ -38,7 +38,7 @@ public class BasePage {
 
     protected void click(By locator){
         WaitHelper.waitForClickable(locator);
-        getElement(locator).click();
+        driver.findElement(locator).click();
     }
 
     protected void jsClick(By locator){
@@ -68,7 +68,7 @@ public class BasePage {
     protected boolean isDisplayed(By locator){
         try{
             return getElement(locator).isDisplayed();
-        }catch(Exception e){
+        }catch(NoSuchElementException | TimeoutException | StaleElementReferenceException e){
             return false;
         }
     }
@@ -90,7 +90,7 @@ public class BasePage {
     protected void selectMatOption(By dropdown, String optionText){
         click(dropdown);
         By option = By.xpath(
-                "//mat-option//span[normalize-space()='" + optionText + "']"
+                "//mat-option//span[normalize-space()=" + toXPathLiteral(optionText) + "]"
         );
         waitVisible(option);
         scrollTo(option);
@@ -101,13 +101,32 @@ public class BasePage {
         click(dropdown);
         for(String optionText : options){
             By option = By.xpath(
-                    "//mat-option//span[normalize-space()='" + optionText + "']"
+                    "//mat-option//span[normalize-space()=" + toXPathLiteral(optionText) + "]"
             );
             waitVisible(option);
             scrollTo(option);
             click(option);
         }
         click(By.tagName("body"));
+    }
+
+    private String toXPathLiteral(String value) {
+        if (value.contains("'") && value.contains("\"")) {
+            String[] parts = value.split("'");
+            StringBuilder builder = new StringBuilder("concat(");
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) {
+                    builder.append(", \"'\", ");
+                }
+                builder.append("'").append(parts[i]).append("'");
+            }
+            builder.append(")");
+            return builder.toString();
+        }
+        if (value.contains("'")) {
+            return "\"" + value + "\"";
+        }
+        return "'" + value + "'";
     }
 
     protected void hover(By locator){
@@ -150,6 +169,10 @@ public class BasePage {
 
     protected void waitClickable(By locator){
         WaitHelper.waitForClickable(locator);
+    }
+
+    protected void waitPresence(By locator){
+        WaitHelper.waitForPresence(locator);
     }
 
     protected void verifyText(By locator, String expected){

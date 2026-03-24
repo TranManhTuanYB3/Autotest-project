@@ -1,5 +1,6 @@
 package utils;
 
+import config.ConfigReader;
 import driver.DriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -9,12 +10,21 @@ import java.time.Duration;
 
 public class WaitHelper {
 
-    private static final int TIMEOUT = 10;
+    private static final int DEFAULT_TIMEOUT_SECONDS = 10;
+
+    private static int getTimeoutSeconds() {
+        String rawValue = ConfigReader.get("explicitWaitTimeoutSeconds", String.valueOf(DEFAULT_TIMEOUT_SECONDS));
+        try {
+            return Integer.parseInt(rawValue);
+        } catch (NumberFormatException ignored) {
+            return DEFAULT_TIMEOUT_SECONDS;
+        }
+    }
 
     private static WebDriverWait getWait() {
         return new WebDriverWait(
                 DriverManager.getDriver(),
-                Duration.ofSeconds(TIMEOUT)
+                Duration.ofSeconds(getTimeoutSeconds())
         );
     }
 
@@ -44,6 +54,6 @@ public class WaitHelper {
 
     public static void waitForAngularOverlay(){
         By overlay = By.cssSelector(".cdk-overlay-pane");
-        getWait().until(ExpectedConditions.presenceOfElementLocated(overlay));
+        getWait().until(ExpectedConditions.invisibilityOfElementLocated(overlay));
     }
 }

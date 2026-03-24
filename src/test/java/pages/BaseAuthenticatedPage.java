@@ -2,7 +2,6 @@ package pages;
 
 import base.BasePage;
 import org.openqa.selenium.By;
-import utils.WaitHelper;
 
 public class BaseAuthenticatedPage extends BasePage {
 
@@ -34,13 +33,13 @@ public class BaseAuthenticatedPage extends BasePage {
 
     public void goToProfile() {
         openUserMenu();
-        WaitHelper.waitForClickable(HeaderLocators.BTN_PROFILE);
+        waitClickable(HeaderLocators.BTN_PROFILE);
         click(HeaderLocators.BTN_PROFILE);
     }
 
     public void logout() {
         openUserMenu();
-        WaitHelper.waitForClickable(HeaderLocators.BTN_LOGOUT);
+        waitClickable(HeaderLocators.BTN_LOGOUT);
         click(HeaderLocators.BTN_LOGOUT);
     }
 

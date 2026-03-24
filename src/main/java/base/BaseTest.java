@@ -21,7 +21,7 @@ public class BaseTest {
         log.debug("Navigated to {}", url);
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown(){
         log.info("Tearing down driver");
         DriverManager.quitDriver();
