@@ -1,5 +1,6 @@
 package utils;
 
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
@@ -20,30 +21,74 @@ public class ExcelHelper {
         try {
             this.filePath = filePath;
             FileInputStream fis = new FileInputStream(filePath);
-            workbook = new XSSFWorkbook(fis);
+            if (filePath.toLowerCase().endsWith(".xls")) {
+                workbook = new HSSFWorkbook(fis);
+            } else {
+                workbook = new XSSFWorkbook(fis);
+            }
             sheet = workbook.getSheet(sheetName);
+            if (sheet == null) {
+                sheet = workbook.getSheetAt(0);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public ExcelHelper(String filePath, int sheetIndex) {
+        try {
+            this.filePath = filePath;
+            FileInputStream fis = new FileInputStream(filePath);
+            if (filePath.toLowerCase().endsWith(".xls")) {
+                workbook = new HSSFWorkbook(fis);
+            } else {
+                workbook = new XSSFWorkbook(fis);
+            }
+            sheet = workbook.getSheetAt(sheetIndex);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public int getRowCount() {
-        return sheet.getLastRowNum();
+        return sheet != null ? sheet.getLastRowNum() : 0;
     }
 
     public int getColumnCount() {
-        return sheet.getRow(0).getLastCellNum();
+        Row header = sheet.getRow(0);
+        return header != null ? header.getLastCellNum() : 0;
     }
 
     public String getCellData(int row, int col) {
-        Cell cell = sheet.getRow(row).getCell(col);
-        return cell.toString();
+        Row rowObj = sheet.getRow(row);
+        if (rowObj == null) return "";
+        Cell cell = rowObj.getCell(col);
+        if (cell == null) return "";
+        return getCellValueAsString(cell);
+    }
+
+    private String getCellValueAsString(Cell cell) {
+        return switch (cell.getCellType()) {
+            case STRING -> cell.getStringCellValue();
+            case NUMERIC -> {
+                double num = cell.getNumericCellValue();
+                if (num == (long) num) {
+                    yield String.valueOf((long) num);
+                }
+                yield String.valueOf(num);
+            }
+            case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
+            case FORMULA -> cell.getCellFormula();
+            default -> "";
+        };
     }
 
     public int getColumnIndex(String columnName) {
         Row header = sheet.getRow(0);
-        for(int i=0;i<header.getLastCellNum();i++){
-            if(header.getCell(i).toString().equalsIgnoreCase(columnName)){
+        if (header == null) return -1;
+        for (int i = 0; i < header.getLastCellNum(); i++) {
+            Cell cell = header.getCell(i);
+            if (cell != null && getCellValueAsString(cell).trim().equalsIgnoreCase(columnName.trim())) {
                 return i;
             }
         }
