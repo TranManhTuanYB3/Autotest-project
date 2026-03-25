@@ -95,6 +95,18 @@ public class ExcelHelper {
         return -1;
     }
 
+    /**
+     * Get column index by letter: A=0, B=1, C=2, D=3, E=4
+     */
+    public static int columnLetterToIndex(String letter) {
+        if (letter == null || letter.isEmpty()) return -1;
+        int idx = 0;
+        for (char c : letter.toUpperCase().toCharArray()) {
+            idx = idx * 26 + (c - 'A' + 1);
+        }
+        return idx - 1;
+    }
+
     public String getCellData(int row, String columnName){
         int colIndex = getColumnIndex(columnName);
         return getCellData(row,colIndex);
